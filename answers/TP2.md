@@ -11,3 +11,14 @@ I got a **404 Not Found**. Laravel checks the routes from top to bottom and uses
 
 ## Question 4
 Without `@csrf` I got the error **419 Page Expired**. The token protects against **CSRF attacks (Cross-Site Request Forgery)**: another website could contain a hidden form that sends a POST request to my application, and the browser would add my session cookie automatically. Because that other site cannot read the secret token stored in my session, its request does not carry the right `_token` and Laravel refuses it.
+
+## Exercise 5: validation tries
+1. Empty form: `The name field is required.` and `The topic field is required.` (description is `nullable`, so no message).
+2. Name filled, no topic: `The topic field is required.`
+3. Option changed to `Cooking` with the developer tools: `The selected topic is invalid.` (no ticket created).
+
+## Question 5
+The name I had typed is still in the field after the refused submission. When validation fails, Laravel redirects back to the form and flashes the submitted values into the session; in the view, `value="{{ old('name') }}"` puts the old value back into the input (and `@selected(old('topic') === $topic)` / `{{ old('description') }}` do the same for the other fields).
+
+## Question 6
+Everything that runs in the browser is under the user's control: the HTML of the form can be changed with the developer tools, and a request can be sent without any form at all (curl, Postman, a script). The `<select>` only limits what an honest user sees, it guarantees nothing. Only the server is trusted, so it must check every value itself (here `Rule::in(Ticket::TOPICS)`) before saving it; otherwise invalid or malicious data reaches the database.
