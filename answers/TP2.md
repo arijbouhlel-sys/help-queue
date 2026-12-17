@@ -58,3 +58,17 @@ Showing [5] routes
 
 ## Question 8
 Nothing changed: the same 5 routes, with the same methods, URLs, names and controller methods. Only `routes/web.php` is shorter. `Route::resource` works without any other change because my controller already follows Laravel's conventions: the methods are called `index`, `create`, `store`, `show` and `destroy`, the routes were named `tickets.index`, `tickets.show`, …, and the parameter is `{ticket}` (singular of `tickets`), which matches `Ticket $ticket` for model binding. The resource also puts `tickets/create` before `tickets/{ticket}` by itself.
+
+## Bonus
+`/tickets?topic=Git` shows only the Git tickets. In `index(Request $request)`, `$request->query('topic')` reads the value and `->when($topic, fn ($query) => $query->where('topic', $topic))` adds the `where` only when a topic is given. One link per topic (plus *All*) is shown above the list, built with `route('tickets.index', ['topic' => $topic])`; the current one is highlighted with `@class`.
+
+## Final questions
+
+### 1. Why did `/tickets/create` answer 404 before its route was moved?
+Routes are checked from top to bottom and the first match wins. `/tickets/{ticket}` was above `/tickets/create` and `{ticket}` matches any segment, so `create` was taken as a ticket id. Model binding found no ticket with that id and answered 404 before the `create` route could be reached.
+
+### 2. What does `@csrf` protect against, and which error do you get without it?
+It protects against CSRF (Cross-Site Request Forgery): a malicious site making the visitor's browser send a request (POST, DELETE…) to my application using their session cookie. `@csrf` adds a hidden `_token` field with a secret tied to the session, that the other site cannot know. Without it Laravel answers **419 Page Expired**.
+
+### 3. Why must validation run on the server, even when the form already limits the choices?
+Because the client cannot be trusted: the HTML can be modified with the developer tools (I submitted `Cooking`) and requests can be sent with curl or a script without any form. Restrictions in the form are only for user comfort; the server is the only place where the rules can actually be enforced before data is saved.
