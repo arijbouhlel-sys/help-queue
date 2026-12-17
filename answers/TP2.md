@@ -5,3 +5,6 @@ No, the names are different each time (first run: Marley, Shaniya, Ayden, Alf, â
 
 ## Question 2
 `/tickets/999` answers **404 Not Found**. The ticket was looked for by **route model binding**: the parameter `{ticket}` in the route has the same name as the parameter `Ticket $ticket` of `show()`, typed with the model, so Laravel itself runs the equivalent of `Ticket::findOrFail(999)` before calling the controller. No ticket has id 999, so it throws a `ModelNotFoundException`, turned into a 404; my `show()` method is never called.
+
+## Question 3
+I got a **404 Not Found**. Laravel checks the routes from top to bottom and uses the first one that matches. `/tickets/{ticket}` was declared before `/tickets/create`, and `{ticket}` accepts any segment, so `create` was taken as the value of `{ticket}`. Route model binding then looked for a ticket whose id is `create`, found none, and answered 404; the `create` route was never reached. After moving the `create` route above `{ticket}`, the page shows the expected error `Route [tickets.store] not defined.`
