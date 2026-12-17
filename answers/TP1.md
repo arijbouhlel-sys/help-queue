@@ -30,3 +30,6 @@ I did not write `created_at` and `updated_at` myself: they were created by the l
 ```
 Illuminate\Database\Eloquent\MassAssignmentException Add [name] to fillable property to allow mass assignment on [App\Models\Ticket].
 ```
+
+## Question 7
+My ticket (Arij) has **number 4**, it is last. The controller sorts with `orderBy('created_at')`, so the oldest ticket comes first and mine, created last, comes at the end. The number is `$loop->iteration`, the position of the ticket in the loop (1, 2, 3, 4), not its id.
