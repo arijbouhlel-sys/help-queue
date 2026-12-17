@@ -25,3 +25,11 @@ With an option changed to `99`, I get **`The selected topic id is invalid.`** It
 
 ## Question 6
 I clicked the first badge of the queue, **Blade** (`/topics/3`): the page says **1 ticket**. (The other topics in my database: Git 1 ticket, Laravel 3 tickets, Database 3 tickets, Setup 1 ticket; the seeder picks topics at random, so these numbers change after each `migrate:fresh --seed`.) The topic page lists every ticket of the topic through `$topic->tickets()`, whatever its status.
+
+## Question 7
+The list contains **9 items** (the 8 seeded tickets plus the one I added in exercise 5, all with status `waiting`), sent with `Content-Type: application/json`. Laravel converts the returned Eloquent collection to JSON by itself.
+Each item has a `topic` object (loaded by `with('topic')`) with the fields **`id`, `name`, `created_at`, `updated_at`**, for example:
+```json
+"topic": { "id": 3, "name": "Blade", "created_at": "2026-12-17T22:48:15.000000Z", "updated_at": "2026-12-17T22:48:15.000000Z" }
+```
+A program other than a browser that could use this data: a mobile app showing the queue to students, a big screen display in the classroom, a script run with `curl` + `jq`, or a Discord/Slack bot announcing who is next.
