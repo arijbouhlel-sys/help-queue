@@ -11,3 +11,6 @@ select * from "tickets" where "status" = ? order by "id" asc
 The scope produces a `SELECT` of all columns of `tickets`, filtered on `status = 'waiting'` and sorted by `id` ascending (oldest first). The `?` is a placeholder: the value `'waiting'` is sent separately as a bound parameter (prepared statement), which protects against SQL injection.
 
 (Step 2.5 check: after *Start helping* on ticket 3, Josianne appears under *Being helped*, ticket 1, finished in exercise 1, has left the list, *Waiting (6)*, and the page says *1 solved so far*.)
+
+## Question 3
+My ticket (*Arij Bouhlel*, id 10) shows **6 people ahead of you**. The *Waiting* section of the queue lists 7 tickets (Carolyne, Trace, Dane, Darion, Magali, Arij, Arij Bouhlel) and mine is number 7, so 6 people are indeed before me. The count only includes waiting tickets with a smaller id: Josianne (being helped) and ticket 1 (done) are not counted.
