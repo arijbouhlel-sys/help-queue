@@ -33,3 +33,23 @@ Each item has a `topic` object (loaded by `with('topic')`) with the fields **`id
 "topic": { "id": 3, "name": "Blade", "created_at": "2026-12-17T22:48:15.000000Z", "updated_at": "2026-12-17T22:48:15.000000Z" }
 ```
 A program other than a browser that could use this data: a mobile app showing the queue to students, a big screen display in the classroom, a script run with `curl` + `jq`, or a Discord/Slack bot announcing who is next.
+
+## Question 8
+> **To complete in class:** the swap with my neighbour still has to be done; write here whether their project started and, if not, which step was missing from their README.
+
+Test of my own README: I cloned my repository from GitHub into a new empty folder and followed the README step by step (`composer install`, `npm install`, `cp .env.example .env`, `php artisan key:generate`, `php artisan migrate --seed`). The project started: the `migrate` command asked *"Would you like to create it? (yes/no)"* for the missing `database/database.sqlite`, I answered yes, it created 8 tickets and 5 topics, and `/`, `/tickets`, `/tickets/create`, `/tickets/1`, `/topics/1` and `/queue.json` all answered correctly. The step people most often forget is `php artisan key:generate` (without it: *No application encryption key has been specified*), or answering *no* to the database question (with `--no-interaction`, the default is no and the database is not created).
+
+## Bonus
+- The error message now says *topic* instead of *topic id*: `$request->validate([...], [], ['topic_id' => 'topic'])`. The third argument gives custom attribute names, so the messages are `The topic field is required.` and `The selected topic is invalid.`
+- The queue page shows each topic with its number of tickets, for example *Blade (1) Database (3) Git (1) Laravel (3) Setup (1)*, using `Topic::withCount('tickets')` in `index()` and `$topic->tickets_count` in the view. `withCount` adds a `COUNT(*)` subquery to the topics query, so it costs a single SQL query instead of one per topic. Each badge links to the topic page.
+
+## Final questions
+
+### 1. What does `Ticket::waiting()` do, and why is a scope better than repeating the `where`?
+It calls the local scope `scopeWaiting()`: it adds `where status = 'waiting' order by id` to the query, so it returns the waiting tickets in queue order (`select * from "tickets" where "status" = ? order by "id" asc`). A scope gives the rule a name and writes it once: the controller (`index`, `show` for the position) and `/queue.json` all use the same definition. If the rule changes (another status, another order), only one place is changed, and the code reads like the business language (`Ticket::waiting()`) instead of SQL details. Scopes can also be chained (`Ticket::with('topic')->waiting()->where(...)`).
+
+### 2. Which table holds the `topic_id` column, and why on that side of the relationship?
+The `tickets` table. A ticket belongs to **one** topic, while a topic has **many** tickets. A column holds a single value, so the reference goes on the "many" side: each ticket row stores the id of its topic (`belongsTo`). On the topics side we would need a list of ticket ids in one column, which a relational table cannot store properly. The foreign key (`constrained()`) also guarantees that `topic_id` points to an existing topic.
+
+### 3. Who, besides a browser, could use `/queue.json`?
+Any program that speaks HTTP and reads JSON: a mobile app for the students, a JavaScript front-end (Vue/React) or a page that refreshes the queue automatically, a TV screen in the classroom, a command-line script (`curl … | jq`), a chat bot (Discord, Slack) announcing who is next, or another server that gathers statistics.
