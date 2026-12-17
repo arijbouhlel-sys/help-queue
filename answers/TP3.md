@@ -14,3 +14,8 @@ The scope produces a `SELECT` of all columns of `tickets`, filtered on `status =
 
 ## Question 3
 My ticket (*Arij Bouhlel*, id 10) shows **6 people ahead of you**. The *Waiting* section of the queue lists 7 tickets (Carolyne, Trace, Dane, Darion, Magali, Arij, Arij Bouhlel) and mine is number 7, so 6 people are indeed before me. The count only includes waiting tickets with a smaller id: Josianne (being helped) and ticket 1 (done) are not counted.
+
+## Question 4
+The badges now contain the whole topic as **JSON**, for example:
+`{"id":3,"name":"Blade","created_at":"2026-12-17T22:48:15.000000Z","updated_at":"2026-12-17T22:48:15.000000Z"}`
+The `topic` column no longer exists in the table. `$ticket->topic` now calls the `topic()` relationship (`belongsTo`), which returns a `Topic` model, not a string. When Blade prints an Eloquent model with `{{ }}`, the model is converted to a string with its JSON representation. To show only the name we must write `$ticket->topic->name`.
