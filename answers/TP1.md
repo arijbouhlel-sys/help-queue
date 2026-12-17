@@ -33,3 +33,23 @@ Illuminate\Database\Eloquent\MassAssignmentException Add [name] to fillable prop
 
 ## Question 7
 My ticket (Arij) has **number 4**, it is last. The controller sorts with `orderBy('created_at')`, so the oldest ticket comes first and mine, created last, comes at the end. The number is `$loop->iteration`, the position of the ticket in the loop (1, 2, 3, 4), not its id.
+
+## Bonus
+Added the route `/tickets/{ticket}`, the method `show(Ticket $ticket)` in `TicketController` and the view `tickets/show.blade.php` (name, topic, description, `created_at->diffForHumans()`). Each name in the list is a link to its page.
+`/tickets/999` answers **404 Not Found**: with route model binding, Laravel looks for the ticket with id 999 before calling `show()`; it does not exist, so Laravel stops and returns 404 itself.
+
+## Final questions
+
+### 1. Which files does a request to `/tickets` go through, and in which order?
+1. `public/index.php` (entry point, boots the application from `bootstrap/app.php`);
+2. `routes/web.php`: the route `/tickets` points to `TicketController@index`;
+3. `app/Http/Controllers/TicketController.php`: `index()` asks the model for the tickets;
+4. `app/Models/Ticket.php`: Eloquent runs the SQL query on the database `database/database.sqlite` (table `tickets`);
+5. `resources/views/tickets/index.blade.php`: the view displays the tickets;
+6. `resources/views/layouts/app.blade.php`: the layout that the view extends wraps the content; the HTML is sent back to the browser.
+
+### 2. What is a migration for? Why is it better than a table created by hand?
+A migration describes the structure of the database (creating or changing a table) in PHP code. It is versioned in Git with the rest of the project, so every developer and every server gets exactly the same tables by running `php artisan migrate`, in the right order, and changes can be undone (`down()`). A table created by hand exists only on one machine, nobody else knows how to reproduce it and its history is lost.
+
+### 3. Why did `Ticket::create(...)` fail before you added `$fillable`?
+Because of mass-assignment protection: `create()` fills many attributes at once from an array, and Eloquent refuses by default any attribute that is not explicitly allowed. This prevents a user from sending extra fields (for example `status` or `is_admin`) in a form and having them saved. `$fillable` lists the fields that may be filled that way.
