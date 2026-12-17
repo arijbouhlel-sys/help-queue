@@ -22,3 +22,12 @@ The name I had typed is still in the field after the refused submission. When va
 
 ## Question 6
 Everything that runs in the browser is under the user's control: the HTML of the form can be changed with the developer tools, and a request can be sent without any form at all (curl, Postman, a script). The `<select>` only limits what an honest user sees, it guarantees nothing. Only the server is trusted, so it must check every value itself (here `Rule::in(Ticket::TOPICS)`) before saving it; otherwise invalid or malicious data reaches the database.
+
+## Question 7
+The delete form contains two hidden fields:
+```html
+<input type="hidden" name="_token" value="tYgo4pf1Xjt8zzjm41NO0AH5Y5AWlK0Ncahk3Rsp" autocomplete="off">
+<input type="hidden" name="_method" value="DELETE">
+```
+- `_token`, written by `@csrf`: the CSRF token, which proves the request comes from a form of my own application (without it: 419).
+- `_method`, written by `@method('DELETE')`: HTML forms can only send GET or POST. The form is sent as POST, and Laravel reads `_method` to treat the request as a DELETE, so it matches the route `Route::delete('/tickets/{ticket}', ...)` (method spoofing).
