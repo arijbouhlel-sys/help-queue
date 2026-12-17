@@ -31,3 +31,30 @@ The delete form contains two hidden fields:
 ```
 - `_token`, written by `@csrf`: the CSRF token, which proves the request comes from a form of my own application (without it: 419).
 - `_method`, written by `@method('DELETE')`: HTML forms can only send GET or POST. The form is sent as POST, and Laravel reads `_method` to treat the request as a DELETE, so it matches the route `Route::delete('/tickets/{ticket}', ...)` (method spoofing).
+
+## Exercise 7: route lists
+
+Before (five separate routes):
+```
+GET|HEAD  tickets ............ tickets.index   › TicketController@index
+POST      tickets ............ tickets.store   › TicketController@store
+GET|HEAD  tickets/create ..... tickets.create  › TicketController@create
+GET|HEAD  tickets/{ticket} ... tickets.show    › TicketController@show
+DELETE    tickets/{ticket} ... tickets.destroy › TicketController@destroy
+
+Showing [5] routes
+```
+
+After (`Route::resource(...)->only([...])`):
+```
+GET|HEAD  tickets ............ tickets.index   › TicketController@index
+POST      tickets ............ tickets.store   › TicketController@store
+GET|HEAD  tickets/create ..... tickets.create  › TicketController@create
+GET|HEAD  tickets/{ticket} ... tickets.show    › TicketController@show
+DELETE    tickets/{ticket} ... tickets.destroy › TicketController@destroy
+
+Showing [5] routes
+```
+
+## Question 8
+Nothing changed: the same 5 routes, with the same methods, URLs, names and controller methods. Only `routes/web.php` is shorter. `Route::resource` works without any other change because my controller already follows Laravel's conventions: the methods are called `index`, `create`, `store`, `show` and `destroy`, the routes were named `tickets.index`, `tickets.show`, …, and the parameter is `{ticket}` (singular of `tickets`), which matches `Ticket $ticket` for model binding. The resource also puts `tickets/create` before `tickets/{ticket}` by itself.
