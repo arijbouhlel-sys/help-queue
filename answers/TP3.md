@@ -22,3 +22,6 @@ The `topic` column no longer exists in the table. `$ticket->topic` now calls the
 
 ## Question 5
 With an option changed to `99`, I get **`The selected topic id is invalid.`** It is produced by the rule **`exists:topics,id`** on `topic_id`: Laravel checks that a row with `id = 99` exists in the `topics` table; there are only 5 topics (ids 1 to 5), so the value is refused and nothing is saved.
+
+## Question 6
+I clicked the first badge of the queue, **Blade** (`/topics/3`): the page says **1 ticket**. (The other topics in my database: Git 1 ticket, Laravel 3 tickets, Database 3 tickets, Setup 1 ticket; the seeder picks topics at random, so these numbers change after each `migrate:fresh --seed`.) The topic page lists every ticket of the topic through `$topic->tickets()`, whatever its status.
