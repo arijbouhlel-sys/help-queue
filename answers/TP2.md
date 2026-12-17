@@ -2,3 +2,6 @@
 
 ## Question 1
 No, the names are different each time (first run: Marley, Shaniya, Ayden, Alf, …; second run: Trevion, Daphney, Kavon, Sibyl, …). `migrate:fresh` deletes every table and recreates them empty, then the seeder calls the factory, and `fake()->firstName()` picks a new random name each time it is called (Faker is not seeded with a fixed value).
+
+## Question 2
+`/tickets/999` answers **404 Not Found**. The ticket was looked for by **route model binding**: the parameter `{ticket}` in the route has the same name as the parameter `Ticket $ticket` of `show()`, typed with the model, so Laravel itself runs the equivalent of `Ticket::findOrFail(999)` before calling the controller. No ticket has id 999, so it throws a `ModelNotFoundException`, turned into a 404; my `show()` method is never called.
