@@ -19,3 +19,6 @@ My ticket (*Arij Bouhlel*, id 10) shows **6 people ahead of you**. The *Waiting*
 The badges now contain the whole topic as **JSON**, for example:
 `{"id":3,"name":"Blade","created_at":"2026-12-17T22:48:15.000000Z","updated_at":"2026-12-17T22:48:15.000000Z"}`
 The `topic` column no longer exists in the table. `$ticket->topic` now calls the `topic()` relationship (`belongsTo`), which returns a `Topic` model, not a string. When Blade prints an Eloquent model with `{{ }}`, the model is converted to a string with its JSON representation. To show only the name we must write `$ticket->topic->name`.
+
+## Question 5
+With an option changed to `99`, I get **`The selected topic id is invalid.`** It is produced by the rule **`exists:topics,id`** on `topic_id`: Laravel checks that a row with `id = 99` exists in the `topics` table; there are only 5 topics (ids 1 to 5), so the value is refused and nothing is saved.
